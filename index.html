@@ -1,0 +1,483 @@
+
+<!doctype html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chantilly Store | Atelier Foz do Iguaçu</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Quicksand:wght@300;400;500&display=swap');
+        
+        :root {
+            --bg: #FBF9F5;
+            --fg: #2D2926;
+            --accent: #C5B3A3;
+            --surface: rgba(255, 255, 255, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.7);
+            --glow: rgba(197, 179, 163, 0.3);
+        }
+
+        .dark {
+            --bg: #121110;
+            --fg: #E8E4E0;
+            --accent: #A68F7B;
+            --surface: rgba(20, 18, 17, 0.5);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glow: rgba(166, 143, 123, 0.2);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg);
+            color: var(--fg);
+            font-family: 'Quicksand', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+            transition: background-color 0.6s cubic-bezier(0.4, 0, 0.2, 1), color 0.6s ease;
+        }
+
+        .font-serif { font-family: 'Playfair Display', serif; }
+
+        .glass {
+            background: var(--surface);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 10px 40px 0 var(--glow);
+            transition: all 0.6s ease;
+        }
+
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.4;
+            z-index: -1;
+            pointer-events: none;
+            animation: drift linear infinite;
+        }
+
+        @keyframes drift {
+            0% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(60px, -120px) scale(1.1); }
+            66% { transform: translate(-60px, 120px) scale(0.9); }
+            100% { transform: translate(0, 0) scale(1); }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 1.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .tilt-card {
+            transition: transform 0.1s ease-out, box-shadow 0.4s ease;
+            transform-style: preserve-3d;
+            perspective: 1200px;
+        }
+
+        .lang-btn {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            padding: 2px 8px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            opacity: 0.6;
+        }
+        .lang-btn.active {
+            opacity: 1;
+            background: var(--accent);
+            color: white;
+        }
+
+        .theme-toggle {
+            cursor: pointer;
+            width: 50px;
+            height: 26px;
+            background: var(--accent);
+            border-radius: 100px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        .theme-toggle::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            top: 3px;
+            left: 3px;
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        .dark .theme-toggle::after { left: 27px; }
+
+        #cursor-glow {
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, var(--glow) 0%, rgba(0,0,0,0) 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+        }
+
+        #menu-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.6s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+
+        #menu-overlay.open { opacity: 1; visibility: visible; }
+
+        .menu-link {
+            font-size: 3.5rem;
+            font-family: 'Playfair Display', serif;
+            transition: all 0.4s ease;
+            opacity: 0.5;
+        }
+        .menu-link:hover {
+            opacity: 1;
+            transform: translateX(30px);
+            color: var(--accent);
+        }
+
+        .img-fallback {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--accent), var(--bg));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+        .dark .img-fallback {
+            background: linear-gradient(135deg, #333, #121110);
+        }
+    </style>
+</head>
+<body class="custom-scrollbar">
+
+    <div id="cursor-glow"></div>
+
+    <nav class="fixed top-0 left-0 w-full z-50 px-8 py-6 flex justify-between items-center transition-all duration-500" id="main-nav">
+        <div class="text-2xl font-serif tracking-tighter font-medium cursor-pointer" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+            Chantilly
+        </div>
+        <div class="flex items-center gap-6">
+            <div class="flex gap-2 items-center font-sans">
+                <span id="lang-en" class="lang-btn active" onclick="setLanguage('en')">EN</span>
+                <span id="lang-pt" class="lang-btn" onclick="setLanguage('pt')">PT</span>
+            </div>
+            <div class="theme-toggle" id="theme-toggle"></div>
+            <button id="menu-trigger" class="group flex flex-col gap-1.5 items-end p-2">
+                <span class="w-6 h-0.5 bg-[currentColor] transition-all group-hover:w-8"></span>
+                <span class="w-4 h-0.5 bg-[currentColor] transition-all group-hover:w-8"></span>
+                <span class="w-6 h-0.5 bg-[currentColor] transition-all group-hover:w-8"></span>
+            </button>
+        </div>
+    </nav>
+
+    <div id="menu-overlay">
+        <button id="menu-close" class="absolute top-8 right-8 text-xs uppercase tracking-[0.2em] opacity-50 hover:opacity-100 transition-opacity" data-t="close">Close</button>
+        <div class="flex flex-col items-center gap-8 text-center">
+            <a href="#lookbook" class="menu-link" onclick="toggleMenu()" data-t="menu-lookbook">The Lookbook</a>
+            <a href="#about" class="menu-link" onclick="toggleMenu()" data-t="menu-story">Our Story</a>
+            <a href="#collections" class="menu-link" onclick="toggleMenu()" data-t="menu-collections">Collections</a>
+            <a href="#contact" class="menu-link" onclick="toggleMenu()" data-t="menu-visit">Visit Atelier</a>
+        </div>
+    </div>
+
+    <div class="orb" style="width: 50vw; height: 50vw; background: var(--accent); left: -10%; top: 10%; animation-duration: 25s;"></div>
+    <div class="orb" style="width: 40vw; height: 40vw; background: var(--accent); left: 60%; top: 50%; animation-duration: 30s;"></div>
+    <div class="orb" style="width: 60vw; height: 60vw; background: white; left: 20%; top: 20%; animation-duration: 20s;"></div>
+
+    <section class="relative h-screen w-full flex items-center justify-center overflow-hidden">
+        <div id="hero-content" class="text-center z-10 px-4">
+            <h1 class="text-[clamp(4rem,18vw,14rem)] font-serif leading-none tracking-tighter mb-12 transition-all duration-1000 ease-out translate-y-10 opacity-0" id="hero-title">
+                Chantilly
+            </h1>
+            <div class="glass max-w-lg mx-auto p-12 rounded-[3rem] text-center transition-all duration-1000 ease-out delay-500 opacity-0 scale-90" id="hero-card">
+                <p class="font-sans text-lg mb-8 font-light italic opacity-70 tracking-wide" data-t="hero-sub">
+                    A curated sanctuary of modern feminine elegance in Foz do Iguaçu.
+                </p>
+                <a href="#lookbook" class="inline-block px-10 py-4 bg-[var(--accent)] text-white rounded-full font-sans font-medium transition-all hover:brightness-110 active:scale-95 shadow-lg" data-t="hero-btn">
+                    Explore the Collection
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section id="lookbook" class="relative py-32 px-6 max-w-7xl mx-auto">
+        <div class="text-center mb-24 reveal">
+            <h2 class="text-5xl font-serif italic mb-6" data-t="lookbook-title">Visual Archive</h2>
+            <p class="font-sans opacity-50 uppercase tracking-[0.3em] text-xs" data-t="lookbook-sub">Sartorial Poetry</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+            <div class="tilt-card relative group cursor-pointer rounded-3xl overflow-hidden aspect-[3/4]">
+                <img src="look-1.jpg" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" onerror="this.outerHTML='<div class=\'img-fallback\'>look-1.jpg</div>'" alt="Look 1">
+                <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-700 flex items-end p-8">
+                    <p class="text-white font-serif italic text-xl" data-t="img1">Satin Dreams</p>
+                </div>
+            </div>
+            <div class="md:col-span-1 space-y-10">
+                <div class="tilt-card relative group cursor-pointer rounded-3xl overflow-hidden aspect-[3/4]">
+                    <img src="look-2.jpg" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" onerror="this.outerHTML='<div class=\'img-fallback\'>look-2.jpg</div>'" alt="Look 2">
+                    <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-700 flex items-end p-8">
+                        <p class="text-white font-serif italic text-xl" data-t="img2">Minimalist Form</p>
+                    </div>
+                </div>
+                <div class="tilt-card relative group cursor-pointer rounded-3xl overflow-hidden aspect-[3/4]">
+                    <img src="look-3.jpg" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" onerror="this.outerHTML='<div class=\'img-fallback\'>look-3.jpg</div>'" alt="Look 3">
+                    <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-700 flex items-end p-8">
+                        <p class="text-white font-serif italic text-xl" data-t="img3">The Silk Route</p>
+                    </div>
+                </div>
+            </div>
+            <div class="space-y-10">
+                <div class="tilt-card relative group cursor-pointer rounded-3xl overflow-hidden aspect-[3/4]">
+                    <img src="look-4.jpg" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" onerror="this.outerHTML='<div class=\'img-fallback\'>look-4.jpg</div>'" alt="Look 4">
+                    <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-700 flex items-end p-8">
+                        <p class="text-white font-serif italic text-xl" data-t="img4">Neutral Tones</p>
+                    </div>
+                </div>
+                <div class="tilt-card relative group cursor-pointer rounded-3xl overflow-hidden aspect-[3/4]">
+                    <img src="look-5.jpg" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" onerror="this.outerHTML='<div class=\'img-fallback\'>look-5.jpg</div>'" alt="Look 5">
+                    <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-700 flex items-end p-8">
+                        <p class="text-white font-serif italic text-xl" data-t="img5">The Muse</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="relative py-40 overflow-hidden">
+        <div class="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-24 items-center">
+            <div class="relative reveal">
+                <div class="aspect-square bg-[var(--accent)] rounded-full blur-3xl absolute -inset-12 opacity-30 animate-pulse"></div>
+                <div class="relative rounded-[4rem] shadow-2xl z-10 overflow-hidden aspect-square glass">
+                    <img src="atelier.jpg" class="w-full h-full object-cover" onerror="this.outerHTML='<div class=\'img-fallback\'>atelier.jpg</div>'" alt="Atelier">
+                </div>
+            </div>
+
+            <div class="text-left space-y-8 reveal" style="transition-delay: 0.4s;">
+                <h3 class="text-6xl font-serif leading-tight" data-t="about-title">
+                    Atelier <br />
+                    <span class="italic opacity-60">of Quiet Luxury.</span>
+                </h3>
+                <p class="font-sans text-xl opacity-60 leading-relaxed max-w-md font-light" data-t="about-text">
+                    Chantilly is more than a store; it is a curated sensory experience. We believe in the power of silhouette, the touch of fine fabric, and the confidence of a perfectly tailored piece.
+                </p>
+                <div class="pt-8 italic font-serif text-2xl opacity-80 border-l-2 border-[var(--accent)] pl-8" data-t="about-quote">
+                    "A sanctuary where time slows down and elegance speaks for itself."
+                </div_
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="relative py-32 px-6 flex flex-col items-center justify-center">
+        <div class="text-center mb-24 reveal">
+            <h2 class="text-5xl font-serif italic mb-6" data-t="contact-title">The Invitation</h2>
+            <p class="font-sans opacity-50 uppercase tracking-widest text-xs" data-t="contact-sub">Join us in Foz do Iguaçu</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 w-full max-w-6xl">
+            <div class="glass p-12 rounded-[3rem] reveal">
+                <h4 class="text-3xl font-serif mb-10" data-t="form-title">Inquire About</h4>
+                <form class="space-y-8">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div class="space-y-3">
+                            <label class="text-xs uppercase tracking-widest opacity-50 block" data-t="lbl-name">Full Name</label>
+                            <input type="text" placeholder="Your Name" class="w-full bg-white/30 border-b border-[var(--fg)]/10 py-3 outline-none focus:border-[var(--accent)] transition-all font-sans bg-transparent">
+                        </div>
+                        <div class="space-y-3">
+                            <label class="text-xs uppercase tracking-widest opacity-50 block" data-t="lbl-email">Email Address</label>
+                            <input type="email" placeholder="email@example.com" class="w-full bg-white/30 border-b border-[var(--fg)]/10 py-3 outline-none focus:border-[var(--accent)] transition-all font-sans bg-transparent">
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <label class="text-xs uppercase tracking-widest opacity-50 block" data-t="lbl-msg">Message</label>
+                        <textarea rows="4" placeholder="..." class="w-full bg-white/30 border-b border-[var(--fg)]/10 py-3 outline-none focus:border-[var(--accent)] transition-all font-sans resize-none bg-transparent"></textarea>
+                    </div>
+                    <button class="w-full py-5 bg-[var(--accent)] text-white rounded-full font-sans font-medium transition-all hover:brightness-110 shadow-xl" data-t="form-btn">
+                        Send Inquiry
+                    </button>
+                </form>
+            </div>
+
+            <div class="glass p-16 rounded-[3rem] text-center flex flex-col justify-center reveal" style="transition-delay: 0.2s;">
+                <h4 class="text-4xl font-serif mb-10" data-t="visit-title">Visit the Sanctuary</h4>
+                <div class="space-y-6 mb-16">
+                    <p class="font-serif text-3xl">Chantilly Store</p>
+                    <p class="font-sans opacity-60 text-xl leading-relaxed">
+                        R. Alm. Barroso, 2276 - Centro, <br />
+                        Foz do Iguaçu - PR, 85851-010, Brazil
+                    </p>
+                </div>
+                <a href="https://www.instagram.com/chantillystoreofc/" target="_blank" 
+                   class="relative inline-flex items-center justify-center px-12 py-5 bg-[var(--accent)] text-white rounded-full font-sans font-medium transition-transform hover:scale-105 shadow-2xl" data-t="ig-btn">
+                    Follow us on Instagram @chantillystoreofc
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <footer class="py-24 text-center font-sans text-xs opacity-40 relative z-10">
+        <div class="mb-8 font-serif text-2xl opacity-80">Chantilly</div>
+        © 2024 Chantilly Store. All Rights Reserved.
+    </footer>
+
+    <script>
+        const translations = {
+            en: {
+                "close": "Close",
+                "menu-lookbook": "The Lookbook",
+                "menu-story": "Our Story",
+                "menu-collections": "Collections",
+                "menu-visit": "Visit Atelier",
+                "hero-sub": "A curated sanctuary of modern feminine elegance in Foz do Iguaçu.",
+                "hero-btn": "Explore the Collection",
+                "lookbook-title": "Visual Archive",
+                "lookbook-sub": "Sartorial Poetry",
+                "img1": "Satin Dreams",
+                "img2": "Minimalist Form",
+                "img3": "The Silk Route",
+                "img4": "Neutral Tones",
+                "img5": "The Muse",
+                "about-title": "Atelier <br /> <span class='italic opacity-60'>of Quiet Luxury.</span>",
+                "about-text": "Chantilly is more than a store; it is a curated sensory experience. We believe in the power of silhouette, the touch of fine fabric, and the confidence of a perfectly tailored piece.",
+                "about-quote": '"A sanctuary where time slows down and elegance speaks for itself."',
+                "contact-title": "The Invitation",
+                "contact-sub": "Join us in Foz do Iguaçu",
+                "form-title": "Inquire About",
+                "lbl-name": "Full Name",
+                "lbl-email": "Email Address",
+                "lbl-msg": "Message",
+                "form-btn": "Send Inquiry",
+                "visit-title": "Visit the Sanctuary",
+                "ig-btn": "Follow us on Instagram @chantillystoreofc"
+            },
+            pt: {
+                "close": "Fechar",
+                "menu-lookbook": "Lookbook",
+                "menu-story": "Nossa História",
+                "menu-collections": "Coleções",
+                "menu-visit": "Visite o Atelier",
+                "hero-sub": "Um santuário curado de elegância feminina moderna em Foz do Iguaçu.",
+                "hero-btn": "Explore a Coleção",
+                "lookbook-title": "Arquivo Visual",
+                "lookbook-sub": "Poesia Sartorial",
+                "img1": "Sonhos de Cetim",
+                "img2": "Forma Minimalista",
+                "img3": "A Rota da Seda",
+                "img4": "Tons Neutros",
+                "img5": "A Musa",
+                "about-title": "Atelier <br /> <span class='italic opacity-60'>de Luxo Silencioso.</span>",
+                "about-text": "Chantilly é mais do que uma loja; é uma experiência sensorial curada. Acreditamos no poder da silhueta, no toque do tecido fino e na confiança de uma peça perfeitamente sob medida.",
+                "about-quote": '"Um santuário onde o tempo desacelera e a elegância fala por si mesma."',
+                "contact-title": "O Convite",
+                "contact-sub": "Junte-se a nós em Foz do Iguaçu",
+                "form-title": "Entre em Contato",
+                "lbl-name": "Nome Completo",
+                "lbl-email": "Endereço de E-mail",
+                "lbl-msg": "Mensagem",
+                "form-btn": "Enviar Pedido",
+                "visit-title": "Visite o Santuário",
+                "ig-btn": "Siga-nos no Instagram @chantillystoreofc"
+            }
+        };
+
+        let currentLang = 'en';
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            document.querySelectorAll('[data-t]').forEach(el => {
+                const key = el.getAttribute('data-t');
+                el.innerHTML = translations[lang][key];
+            });
+            document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+            document.getElementById('lang-pt').classList.toggle('active', lang === 'pt');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            setLanguage('en');
+            document.getElementById('hero-title').style.opacity = '1';
+            document.getElementById('hero-title').style.transform = 'translateY(0)';
+            document.getElementById('hero-card').style.opacity = '1';
+            document.getElementById('hero-card').style.transform = 'scale(1)';
+        });
+
+        const themeToggle = document.getElementById('theme-toggle');
+        themeToggle.addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+        });
+
+        const cursor = document.getElementById('cursor-glow');
+        window.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        const menuTrigger = document.getElementById('menu-trigger');
+        const menuClose = document.getElementById('menu-close');
+        const menuOverlay = document.getElementById('menu-overlay');
+        function toggleMenu() { menuOverlay.classList.toggle('open'); }
+        menuTrigger.addEventListener('click', toggleMenu);
+        menuClose.addEventListener('click', toggleMenu);
+
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('main-nav');
+            if (window.scrollY > 50) {
+                nav.classList.add('glass', 'py-3');
+            } else {
+                nav.classList.remove('glass', 'py-3');
+            }
+        });
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('active');
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        const cards = document.querySelectorAll('.tilt-card');
+        cards.forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left; 
+                const y = e.clientY - rect.top;
+                const rotateX = (rect.height/2 - y) / 15;
+                const rotateY = (x - rect.width/2) / 15;
+                card.style.transform = `perspective(1200px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = `perspective(1200px) rotateX(0deg) rotateY(0deg)`;
+            });
+        });
+    </script>
+</body>
+</html>
